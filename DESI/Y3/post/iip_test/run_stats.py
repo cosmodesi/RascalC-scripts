@@ -102,7 +102,7 @@ if __name__ == '__main__':
     project  = f'{analysis}/base'
     weight   = 'default-FKP-bitwise-iip'
     regions  = ['NGC', 'SGC']
-    tracers  = ['BGS_BRIGHT-21.35', 'LRG', 'ELG_LOPnotqso', 'LRG+ELG_LOPnotqso', 'QSO']
+    tracers  = ['ELG_LOPnotqso']
 
     # onthefly = 'reshuffle'
     # onthefly = 'complete'
