@@ -13,8 +13,8 @@ import argparse
 setup_logging()
 
 parser = argparse.ArgumentParser(description="Main RascalC computation script for DESI Y3 HOLI mocks pre-recon (single tracers and LRG+ELG combined tracer)")
-parser.add_argument("id", type=int, help="number of the task in the array, encoding tracer, redshift bin and region (SGC/NGC)")
-parser.add_argument("--mock_id", type=int, help="ID of the mock catalog to use", default=0)
+parser.add_argument("id", type=int, help="number of the task in the array, encoding tracer, redshift bin and region (SGC/NGC); number of hundreds can also encode the mock ID")
+parser.add_argument("--mock_id", type=int, help="ID of the mock catalog to use. if not set, taken from the id argument by dividing by 100", default=None)
 parser.add_argument("-t", "--test", action="store_true", help="test the input files, abort before the main computation")
 args = parser.parse_args()
 
@@ -62,6 +62,7 @@ version_bright = 'holi-bgs-v2-altmtl'
 mock_id : int = args.mock_id
 
 id = args.id # SLURM_JOB_ID to decide what this one has to do
+if mock_id is None: mock_id, id = divmod(id, 100) # extract mock ID from the hundreds of the id argument
 reg = "NGC" if id%2 else "SGC" # region for filenames
 
 id //= 2 # extracted all needed info from parity, move on
