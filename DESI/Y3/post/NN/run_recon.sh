@@ -21,6 +21,8 @@ srun $JOB_FLAGS python -u run_recon.py --tracer ELG_LOPnotqso
 # srun $JOB_FLAGS python -u run_recon.py --tracer LRG+ELG_LOPnotqso
 # srun $JOB_FLAGS python -u run_recon.py --tracer QSO
 
+srun $JOB_FLAGS python -u run_stats.py
+
 echo " "
 if (( $SECONDS > 3600 )); then
     let "hours=SECONDS/3600"
