@@ -104,7 +104,7 @@ if __name__ == '__main__':
     weight   = 'default-FKP'
     regions  = ['NGC', 'SGC']
     # tracers  = ['BGS_BRIGHT-21.35', 'LRG', 'ELG_LOPnotqso', 'LRG+ELG_LOPnotqso', 'QSO']
-    tracers  = ['LRG+ELG_LOPnotqso']
+    tracers  = ['BGS_BRIGHT-21.35', 'QSO'] # only run BGS and QSO for now
 
     # onthefly = 'reshuffle'
     # onthefly = 'complete'

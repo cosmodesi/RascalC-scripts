@@ -67,7 +67,7 @@ reg = "NGC" if id%2 else "SGC" # region for filenames
 id //= 2 # extracted all needed info from parity, move on
 tracers = ['BGS_BRIGHT-21.35'] + ['LRG'] * 3 + ['ELG_LOPnotqso'] * 2 + ['QSO', 'LRG+ELG_LOPnotqso']
 zs = [(0.1, 0.4), (0.4, 0.6), (0.6, 0.8), (0.8, 1.1), (0.8, 1.1), (1.1, 1.6), (0.8, 2.1), (0.8, 1.1)]
-# need 2 * 7 = 14 jobs in this array
+# need 2 * 8 = 16 jobs in this array
 
 tlabels = [tracers[id]] # tracer labels for filenames
 version = version_overrides.get(tlabels[0], default_version)
