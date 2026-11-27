@@ -5,7 +5,7 @@
 #SBATCH --time=24:00:00
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=128 # 128 hyperthreads = 64 physical cores
-#SBATCH --job-name=RascalC-Y3-v2-recon
+#SBATCH --job-name=RascalC-Y3-v2p-recon
 #SBATCH --array=0-15 # all jobs
 
 # load cosmodesi environment

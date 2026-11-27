@@ -89,7 +89,8 @@ def postprocess_stats(tracer='LRG', analysis='full_shape', project='', version='
 if __name__ == '__main__':
 
     stats, postprocess = [], []
-    version  = 'data-dr2-v2'
+    default_version = 'data-dr2-v2'
+    version_overrides = {'QSO': 'data-dr2-v2.2', 'BGS_BRIGHT-21.35': 'data-dr2-v2.3'} # per-tracer versions
     
     # stats_dir  = tools.base_stats_dir
     stats_dir = Path(".")
@@ -109,6 +110,7 @@ if __name__ == '__main__':
     onthefly = None
     
     for tracer in tracers:
+        version = version_overrides.get(tracer, default_version)
         if 'png' in analysis:
             # do not compute measurements for overlapping redshifts
             zranges = tools.propose_fiducial('zranges', tracer, analysis=analysis)[:1]

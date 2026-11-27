@@ -5,7 +5,7 @@
 #SBATCH --time=24:00:00
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=128 # 128 hyperthreads = 64 physical cores
-#SBATCH --job-name=RascalC-Y3-v2
+#SBATCH --job-name=RascalC-Y3-v2p
 ##SBATCH --array=0-13 # full job array
 #SBATCH --array=12,13 # LRG+ELG
 
