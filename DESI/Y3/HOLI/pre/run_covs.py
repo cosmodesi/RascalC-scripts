@@ -57,8 +57,8 @@ N3 = 10 # number of third cells/particles per secondary cell/particle
 N4 = 20 # number of fourth cells/particles per third cell/particle
 
 # Settings for filenames
-version_dark = 'holi-v4-altmtl'
-version_bright = 'holi-bgs-v2-altmtl'
+version_default = 'holi-v4-altmtl'
+version_overrides = {'BGS_BRIGHT-21.35': 'holi-bgs-v2-altmtl', 'ELG_LOPnotqso': 'holi-v3-altmtl'}
 mock_id : int = args.mock_id
 
 id = args.id # SLURM_JOB_ID to decide what this one has to do
@@ -97,7 +97,7 @@ n_loops = {'BGS_BRIGHT-21.35': {(0.1, 0.4): {'SGC': 1536,
 assert n_loops % nthread == 0, f"Number of integration loops ({n_loops}) must be divisible by the number of threads ({nthread})"
 assert n_loops % loops_per_sample == 0, f"Number of integration loops ({n_loops}) must be divisible by the number of loops per sample ({loops_per_sample})"
 
-version = version_bright if tlabels[0].startswith('BGS') else version_dark
+version = version_overrides.get(tlabels[0], version_default)
 # Output and temporary directories
 outdir_base = os.path.join(version, f"mock{mock_id}", "_".join(tlabels + [reg]) + f"_z{z_min}-{z_max}")
 outdir = os.path.join("outdirs", outdir_base) # output file directory

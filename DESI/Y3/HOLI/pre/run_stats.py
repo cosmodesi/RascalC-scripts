@@ -89,8 +89,8 @@ def postprocess_stats(tracer='LRG', analysis='full_shape', project='', version='
 if __name__ == '__main__':
 
     stats, postprocess = [], []
-    version_dark = 'holi-v4-altmtl'
-    version_bright = 'holi-bgs-v2-altmtl'
+    version_default = 'holi-v4-altmtl'
+    version_overrides = {'BGS_BRIGHT-21.35': 'holi-bgs-v2-altmtl', 'ELG_LOPnotqso': 'holi-v3-altmtl'}
     check_for_existing_measurements = True
     
     imocks2run = np.arange(5)
@@ -123,7 +123,7 @@ if __name__ == '__main__':
 
     for imock in imocks2run:
         for tracer, zranges in tracer_zranges.items():
-            version = version_bright if tracer.startswith('BGS') else version_dark
+            version = version_overrides.get(tracer, version_default)
             if zranges is None:
                 if 'png' in analysis:
                     # do not compute measurements for overlapping redshifts

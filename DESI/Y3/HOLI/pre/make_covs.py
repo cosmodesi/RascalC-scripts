@@ -32,8 +32,8 @@ rmin_real = r_step * skip_r_bins
 xilabel = "".join([str(i) for i in range(0, max_l+1, 2)])
 
 # Settings for filenames
-version_dark = 'holi-v4-altmtl'
-version_bright = 'holi-bgs-v2-altmtl'
+version_default = 'holi-v4-altmtl'
+version_overrides = {'BGS_BRIGHT-21.35': 'holi-bgs-v2-altmtl', 'ELG_LOPnotqso': 'holi-v3-altmtl'}
 mock_ids = np.arange(5)
 
 stats_dir = '/dvs_ro/cfs/cdirs/desi/science/cai/desi-clustering/dr2/summary_statistics'
@@ -44,7 +44,8 @@ reg_comb = "GCcomb"
 tracers = ['LRG'] * 3 + ['ELG_LOPnotqso'] * 2 + ['BGS_BRIGHT-21.35', 'QSO', 'LRG+ELG_LOPnotqso']
 zs = [(0.4, 0.6), (0.6, 0.8), (0.8, 1.1), (0.8, 1.1), (1.1, 1.6), (0.1, 0.4), (0.8, 2.1), (0.8, 1.1)]
 
-density_rescaling_tracers = ['ELG_LOPnotqso', 'QSO'] # number of galaxies/density is known to mismatch between mocks and data for these tracers, so we try to scale the shot-noise rescaling accordingly to correct for this
+# density_rescaling_tracers = ['ELG_LOPnotqso', 'QSO'] # number of galaxies/density is known to mismatch between mocks and data for these tracers, so we try to scale the shot-noise rescaling accordingly to correct for this
+density_rescaling_tracers = ['QSO'] # running older ELG version, it shouldn't need density rescaling
 if density_rescaling_tracers: data_version = 'data-dr2-v2' # version of the data to use for density rescaling.
 
 hash_dict_file = "make_covs.hash_dict.asdf"
@@ -113,7 +114,7 @@ def sha256sum(filename: str, buffer_size: int = 128*1024) -> str: # from https:/
 
 # Make steps for making covs
 for tracer, z_range in zip(tracers, zs):
-    version = version_bright if tracer.startswith('BGS') else version_dark
+    version = version_overrides.get(tracer, version_default)
     project_common = 'full_shape/split_randoms'
     tlabels = [tracer]
     z_min, z_max = z_range
