@@ -31,8 +31,7 @@ ells = list(range(0, max_l + 1, 2))
 xilabel = "".join([str(i) for i in ells])
 
 # Settings for filenames
-default_version = 'data-dr2-v2'
-version_overrides = {'QSO': 'data-dr2-v2.2', 'BGS_BRIGHT-21.35': 'data-dr2-v2.3'} # per-tracer versions
+version = 'data-dr2-v2.5'
 
 stats_dir = '.'
 
@@ -108,7 +107,6 @@ def sha256sum(filename: str, buffer_size: int = 128*1024) -> str: # from https:/
 
 # Make steps for making covs
 for tracer, z_range in zip(tracers, zs):
-    version = version_overrides.get(tracer, default_version)
     tlabels = [tracer]
     z_min, z_max = z_range
     reg_results = []

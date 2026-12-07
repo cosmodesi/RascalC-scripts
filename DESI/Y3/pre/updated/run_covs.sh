@@ -5,9 +5,8 @@
 #SBATCH --time=24:00:00
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=128 # 128 hyperthreads = 64 physical cores
-#SBATCH --job-name=RascalC-Y3-v2p
-##SBATCH --array=0-15 # full job array
-#SBATCH --array=0,1,12,13 # BGS and QSO
+#SBATCH --job-name=RascalC-Y3-v2.5
+#SBATCH --array=0-15 # full job array
 
 # load cosmodesi environment
 source /global/common/software/desi/users/adematti/cosmodesi_environment.sh main

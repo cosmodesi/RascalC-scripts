@@ -21,11 +21,9 @@ args = parser.parse_args()
 # JAX at module level and creates arrays, which OOMs if all ranks target GPU 0.
 jax.distributed.initialize()
 
-default_version = 'data-dr2-v2'
-version_overrides = {'QSO': 'data-dr2-v2.2', 'BGS_BRIGHT-21.35': 'data-dr2-v2.3'} # per-tracer versions
+version = 'data-dr2-v2.5'
 
 tracer = args.tracer
-version = version_overrides.get(tracer, default_version)
 regs = ['SGC', 'NGC']
 
 recon_options = propose_fiducial('recon', tracer=tracer, analysis='bao')
