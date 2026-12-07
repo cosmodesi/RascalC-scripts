@@ -6,6 +6,8 @@
 #SBATCH -t 02:00:00
 #SBATCH -q regular
 #SBATCH --job-name=RascalC-Y3-v2.5-reconstruction
+# Can also run interactively via:
+# salloc --account desi_g -C "gpu&hbm80g" -N 1 --gpus 4 -t 04:00:00 -q interactive bash run_recon_interactive.sh
 
 set -e
 SECONDS=0
