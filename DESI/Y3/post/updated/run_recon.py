@@ -20,6 +20,7 @@ args = parser.parse_args()
 # Initialize JAX distributed BEFORE any catalog reading — cosmoprimo imports
 # JAX at module level and creates arrays, which OOMs if all ranks target GPU 0.
 jax.distributed.initialize()
+is_main_process = jax.process_index() == 0
 
 version = 'data-dr2-v2.5'
 
@@ -33,17 +34,19 @@ if recon_zrange is None:
     except KeyError: pass # for BGS, which now has no zrange in propose_fiducial
 nran_recon = propose_fiducial('catalog', tracer=tracer)['nran']
 if 'nran' in recon_options: nran_recon = recon_options['nran'] # override from recon_options if present there, logically matching https://github.com/cosmodesi/desi-clustering/blob/8f04d058d8f4c41c26caa95f9cf961c01ca7bdb1/clustering_statistics/compute_stats.py#L297
-print(f"{tracer}: recon_zrange={recon_zrange}, nran={nran_recon}, options={recon_options}")
+if is_main_process:
+    print(f"{tracer}: recon_zrange={recon_zrange}, nran={nran_recon}, options={recon_options}")
 
 recon_spec = 'recon_sm{smoothing_radius:.0f}_IFFT_{mode}'.format_map(recon_options)
 outdir = os.path.join('catalogs', version, recon_spec)
-if jax.process_index() == 0:
+if is_main_process:
     os.makedirs(outdir, exist_ok=True)
 
 for reg in regs:
     data_outfile = os.path.join(outdir, f"{tracer}_{reg}_clustering.dat.h5")
     if os.path.isfile(data_outfile):
-        print(f"  {reg}: {data_outfile} already exists, skipping")
+        if is_main_process:
+            print(f"  {reg}: {data_outfile} already exists, skipping")
         continue
 
     catalog_options = dict(version=version, tracer=tracer, region=reg, zrange=recon_zrange, nran=nran_recon, weight="default-FKP")
@@ -51,15 +54,18 @@ for reg in regs:
 
     data_catalog = read_clustering_catalog(kind='data', **catalog_options)
     randoms_catalogs = read_clustering_catalog(kind='randoms', concatenate=False, **catalog_options)
-    print(f"  {reg}: loaded data ({len(data_catalog)}) and {len(randoms_catalogs)} randoms over recon zrange {recon_zrange}")
+    if is_main_process:
+        print(f"  {reg}: loaded data ({len(data_catalog)}) and {len(randoms_catalogs)} randoms over recon zrange {recon_zrange}")
 
     data_catalog['POSITION_REC'], randoms_rec_positions = compute_reconstruction(
         lambda: {'data': data_catalog, 'randoms': Catalog.concatenate(randoms_catalogs)},
         **recon_options)
-    print(f"  {reg}: reconstruction complete")
+    if is_main_process:
+        print(f"  {reg}: reconstruction complete")
 
     data_catalog.write(data_outfile)
-    print(f"  {reg}: saved data to {data_outfile}")
+    if is_main_process:
+        print(f"  {reg}: saved data to {data_outfile}")
 
     # Assign reconstructed positions to random catalogs
     start = 0
@@ -68,10 +74,12 @@ for reg in regs:
         ran_outfile = os.path.join(outdir, f"{tracer}_{reg}_{iran}_clustering.ran.h5")
         random['POSITION_REC'] = randoms_rec_positions[start:start + size]
         random.write(ran_outfile)
-        print(f"  {reg}: saved random catalog {iran} to {ran_outfile}")
+        if is_main_process:
+            print(f"  {reg}: saved random catalog {iran} to {ran_outfile}")
         start += size
 
     del data_catalog, randoms_catalogs, randoms_rec_positions
 
 jax.distributed.shutdown()
-print(f"\n{tracer} reconstruction complete.")
+if is_main_process:
+    print(f"\n{tracer} reconstruction complete.")
