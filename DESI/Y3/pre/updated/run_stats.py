@@ -9,6 +9,7 @@ srun -n 4 python run_stats.py
 ```
 """
 import os
+import sys
 from pathlib import Path
 import functools
 
@@ -103,6 +104,7 @@ if __name__ == '__main__':
     weight   = 'default-FKP'
     regions  = ['NGC', 'SGC']
     tracers  = ['BGS_BRIGHT-21.35', 'LRG', 'ELG_LOPnotqso', 'LRG+ELG_LOPnotqso', 'QSO']
+    if len(sys.argv) > 1: tracers = sys.argv[1:] # optionally restrict to the tracers given on the command line
 
     # onthefly = 'reshuffle'
     # onthefly = 'complete'

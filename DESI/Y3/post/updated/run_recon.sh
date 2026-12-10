@@ -19,13 +19,16 @@ export JAX_PLATFORMS=cuda,cpu # restore good parallelism - used to run really sl
 
 JOB_FLAGS="-N 1 -n 4"
 
-srun $JOB_FLAGS python -u run_recon.py --tracer BGS_BRIGHT-21.35
-srun $JOB_FLAGS python -u run_recon.py --tracer LRG
-srun $JOB_FLAGS python -u run_recon.py --tracer ELG_LOPnotqso
-srun $JOB_FLAGS python -u run_recon.py --tracer LRG+ELG_LOPnotqso
-srun $JOB_FLAGS python -u run_recon.py --tracer QSO
+TRACERS=("$@") # optionally pass tracer names, e.g. QSO, to run only those
+if (( ${#TRACERS[@]} == 0 )); then
+    TRACERS=(BGS_BRIGHT-21.35 LRG ELG_LOPnotqso LRG+ELG_LOPnotqso QSO)
+fi
 
-srun $JOB_FLAGS python -u run_stats.py
+for tracer in "${TRACERS[@]}"; do
+    srun $JOB_FLAGS python -u run_recon.py --tracer $tracer
+done
+
+srun $JOB_FLAGS python -u run_stats.py "${TRACERS[@]}"
 
 echo " "
 if (( $SECONDS > 3600 )); then
