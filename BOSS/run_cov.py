@@ -50,7 +50,7 @@ nrandoms = len(randoms) // len(galaxies)
 # Select a smaller subset of randoms
 nrandoms_select = min(10, nrandoms)
 if nrandoms_select < nrandoms:
-    random_indices = np.random.choice(len(randoms), nrandoms_select * len(galaxies), replace = False, p = randoms["WEIGHT"] / np.sum(randoms["WEIGHT"]))
+    random_indices = np.random.choice(len(randoms), nrandoms_select * len(galaxies), replace=False, p=randoms["WEIGHT"] / np.sum(randoms["WEIGHT"]))
     randoms = randoms[random_indices]
 
 # Output and temporary directories
@@ -85,11 +85,11 @@ pycorr_allcounts += [None] * (ncorr_max - len(pycorr_filenames))
 input_xis += [None] * (ncorr_max - len(pycorr_filenames))
 
 # Run the main code, post-processing and extra convergence check
-results = run_cov(mode = mode, max_l = max_l, boxsize = periodic_boxsize,
-                  nthread = nthread, N2 = N2, N3 = N3, N4 = N4, n_loops = n_loops, loops_per_sample = loops_per_sample,
-                  allcounts_11 = pycorr_allcounts[0], xi_table_11 = input_xis[0],
-                  no_data_galaxies1 = ndata[0],
-                  randoms_positions1 = get_rdd_positions(randoms), randoms_weights1 = randoms["WEIGHT"], randoms_samples1 = randoms["JACK"],
-                  normalize_wcounts = True,
-                  out_dir = outdir, tmp_dir = tmpdir,
-                  skip_s_bins = skip_nbin_post, skip_l = skip_l_post)
+results = run_cov(mode=mode, max_l=max_l, boxsize=periodic_boxsize,
+                  nthread=nthread, N2=N2, N3=N3, N4=N4, n_loops=n_loops, loops_per_sample=loops_per_sample,
+                  allcounts_11=pycorr_allcounts[0], xi_table_11=input_xis[0],
+                  no_data_galaxies1=ndata[0],
+                  randoms_positions1=get_rdd_positions(randoms), randoms_weights1=randoms["WEIGHT"], randoms_samples1=randoms["JACK"],
+                  normalize_wcounts=True,
+                  out_dir=outdir, tmp_dir=tmpdir,
+                  skip_s_bins=skip_nbin_post, skip_l=skip_l_post)

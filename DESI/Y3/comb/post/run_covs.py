@@ -8,9 +8,9 @@ from RascalC.pycorr_utils.utils import fix_bad_bins_pycorr
 from RascalC import run_cov
 import argparse
 
-parser = argparse.ArgumentParser(description = "Main RascalC computation script for DESI Y3 post-recon combined tracer")
-parser.add_argument("id", type = int, help = "number of the task in the array, encoding tracer, redshift bin and region (SGC/NGC)")
-parser.add_argument("-t", "--test", action = "store_true", help = "test the input files, abort before the main computation")
+parser = argparse.ArgumentParser(description="Main RascalC computation script for DESI Y3 post-recon combined tracer")
+parser.add_argument("id", type=int, help="number of the task in the array, encoding tracer, redshift bin and region (SGC/NGC)")
+parser.add_argument("-t", "--test", action="store_true", help="test the input files, abort before the main computation")
 args = parser.parse_args()
 
 def preserve(filename: str, max_num: int = 10) -> None: # if the file/directory exists, rename it with a numeric suffix
@@ -90,7 +90,7 @@ assert n_loops % nthread == 0, f"Number of integration loops ({n_loops}) must be
 assert n_loops % loops_per_sample == 0, f"Number of integration loops ({n_loops}) must be divisible by the number of loops per sample ({loops_per_sample})"
 
 recon_spec = 'recon_sm{smoothing_radius:.0f}_{algorithm}_{mode}'.format_map(xi_setup) # recon specifier string
-recon_spec += '' if (zr := xi_setup['recon_zrange']) is None else '_z{zrange[0]:g}-{zrange[1]:g}'.format(zrange = zr)
+recon_spec += '' if (zr := xi_setup['recon_zrange']) is None else '_z{zrange[0]:g}-{zrange[1]:g}'.format(zrange=zr)
 recon_spec += '' if (w := xi_setup['recon_weighting']) == 'default' else '_{}'.format(w)
 
 # Output and temporary directories

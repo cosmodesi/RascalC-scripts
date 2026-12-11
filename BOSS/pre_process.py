@@ -24,13 +24,13 @@ random_filename = "/global/cfs/projectdirs/desi/mocks/Uchuu/SKIES_AND_UNIVERSE/O
 
 def prepare_galaxy_random_catalogs() -> tuple[Table]:
     # read data
-    galaxies = Table.read(data_filename, include_columns = ["RA", "DEC", "Z", "WEIGHT_SYSTOT", "WEIGHT_CP", "WEIGHT_NOZ", "WEIGHT_FKP"])
+    galaxies = Table.read(data_filename, include_columns=["RA", "DEC", "Z", "WEIGHT_SYSTOT", "WEIGHT_CP", "WEIGHT_NOZ", "WEIGHT_FKP"])
     galaxies["WEIGHT"] = galaxies["WEIGHT_SYSTOT"] * (galaxies["WEIGHT_CP"] + galaxies["WEIGHT_NOZ"] - 1) * galaxies["WEIGHT_FKP"]
     galaxies.remove_columns(["WEIGHT_SYSTOT", "WEIGHT_CP", "WEIGHT_NOZ", "WEIGHT_FKP"])
     galaxies = galaxies[np.logical_and(galaxies["Z"] >= z_min, galaxies["Z"] <= z_max)]
 
     # read randoms, handling weights differently
-    randoms = Table.read(random_filename, include_columns = ["RA", "DEC", "Z", "WEIGHT_FKP"])
+    randoms = Table.read(random_filename, include_columns=["RA", "DEC", "Z", "WEIGHT_FKP"])
     randoms["WEIGHT"] = randoms["WEIGHT_FKP"]
     randoms.remove_column("WEIGHT_FKP")
     randoms = randoms[np.logical_and(randoms["Z"] >= z_min, randoms["Z"] <= z_max)]
@@ -40,8 +40,8 @@ def prepare_galaxy_random_catalogs() -> tuple[Table]:
     randoms["comov_dist"] = comoving_distance_Mpch(randoms["Z"], Omega_m, Omega_k, w_DE)
 
     # assign jackknives
-    subsampler = get_subsampler_xirunpc(get_rdd_positions(galaxies), n_jack, position_type = "rdd") # "rdd" means RA, DEC in degrees and then distance (corresponding to pycorr)
-    galaxies["JACK"] = subsampler.label(get_rdd_positions(galaxies), position_type = "rdd")
-    randoms["JACK"] = subsampler.label(get_rdd_positions(randoms), position_type = "rdd")
+    subsampler = get_subsampler_xirunpc(get_rdd_positions(galaxies), n_jack, position_type="rdd") # "rdd" means RA, DEC in degrees and then distance (corresponding to pycorr)
+    galaxies["JACK"] = subsampler.label(get_rdd_positions(galaxies), position_type="rdd")
+    randoms["JACK"] = subsampler.label(get_rdd_positions(randoms), position_type="rdd")
 
     return galaxies, randoms

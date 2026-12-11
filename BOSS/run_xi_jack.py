@@ -38,12 +38,12 @@ results = []
 for i_split_randoms, edges in enumerate(all_edges):
     result = 0
     D1D2 = None
-    for i_random in trange(n_splits if i_split_randoms else 1, desc = "Computing xi with random part"):
+    for i_random in trange(n_splits if i_split_randoms else 1, desc="Computing xi with random part"):
         these_randoms = all_randoms[i_random] if i_split_randoms else randoms
-        tmp = TwoPointCorrelationFunction(mode = 'smu', edges = edges,
-                                          data_positions1 = get_rdd_positions(galaxies), data_weights1 = galaxies["WEIGHT"], data_samples1 = galaxies["JACK"],
-                                          randoms_positions1 = get_rdd_positions(these_randoms), randoms_weights1 = these_randoms["WEIGHT"], randoms_samples1 = these_randoms["JACK"],
-                                          position_type = 'rdd', engine = 'corrfunc', D1D2 = D1D2, gpu = True, nthreads = 4)
+        tmp = TwoPointCorrelationFunction(mode='smu', edges=edges,
+                                          data_positions1=get_rdd_positions(galaxies), data_weights1=galaxies["WEIGHT"], data_samples1=galaxies["JACK"],
+                                          randoms_positions1=get_rdd_positions(these_randoms), randoms_weights1=these_randoms["WEIGHT"], randoms_samples1=these_randoms["JACK"],
+                                          position_type='rdd', engine='corrfunc', D1D2=D1D2, gpu=True, nthreads=4)
         D1D2 = tmp.D1D2
         result += tmp
     results.append(result)

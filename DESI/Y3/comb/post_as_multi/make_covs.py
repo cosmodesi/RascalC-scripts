@@ -75,7 +75,7 @@ def my_make(goal: str, deps: list[str], recipe: Callable, force: bool = False, v
         try:
             # make sure the directory exists
             goal_dir = os.path.dirname(goal)
-            if goal_dir: os.makedirs(goal_dir, exist_ok = True) # creating empty directory throws an error
+            if goal_dir: os.makedirs(goal_dir, exist_ok=True) # creating empty directory throws an error
             # now can actually run
             recipe()
         except Exception as e:
@@ -120,9 +120,9 @@ for tlabels, z_range, combined_tracer in zip(tracers, zs, combined_tracers):
     nrandoms = 5 if combined_tracer == 'FullCombined' else desi_y3_file_manager.list_nran[combined_tracer]
     if combined_tracer == 'FullCombined': recon_spec = 'recon_sm15_IFFT_recsym_z0.8-1.1'
     else: # get options automatically
-        xi_setup = desi_y3_file_manager.get_baseline_2pt_setup(combined_tracer, z_range, recon = True)
+        xi_setup = desi_y3_file_manager.get_baseline_2pt_setup(combined_tracer, z_range, recon=True)
         recon_spec = 'recon_sm{smoothing_radius:.0f}_{algorithm}_{mode}'.format_map(xi_setup) # recon specifier string
-        recon_spec += '' if (zr := xi_setup['recon_zrange']) is None else '_z{zrange[0]:.1f}-{zrange[1]:.1f}'.format(zrange = zr)
+        recon_spec += '' if (zr := xi_setup['recon_zrange']) is None else '_z{zrange[0]:.1f}-{zrange[1]:.1f}'.format(zrange=zr)
         recon_spec += '' if (w := xi_setup['recon_weighting']) == 'default' else '_{}'.format(w)
     if jackknife: reg_results_jack = []
     reg_pycorr_names = []
@@ -132,11 +132,11 @@ for tlabels, z_range, combined_tracer in zip(tracers, zs, combined_tracers):
             outdirs_w_suffixes = [outdir + "_" + str(i) for i in range(11)] # append suffixes
             outdirs_w_suffixes = [dirname for dirname in outdirs_w_suffixes if os.path.isdir(dirname)] # filter only existing dirs
             if len(outdirs_w_suffixes) == 0: continue # can't really do anything else
-            cat_raw_covariance_matrices(nbin, f"l{max_l}", outdirs_w_suffixes, [None] * len(outdirs_w_suffixes), outdir, print_function = print_and_log) # concatenate subsamples
+            cat_raw_covariance_matrices(nbin, f"l{max_l}", outdirs_w_suffixes, [None] * len(outdirs_w_suffixes), outdir, print_function=print_and_log) # concatenate subsamples
         
         raw_name = os.path.join(outdir, f"Raw_Covariance_Matrices_n{nbin}_l{max_l}.npz")
         if not os.path.isfile(raw_name): # run the raw matrix collection, which creates this file. Non-existing file breaks the logic in my_make()
-            collect_raw_covariance_matrices(outdir, print_function = print_and_log)
+            collect_raw_covariance_matrices(outdir, print_function=print_and_log)
 
         # Gaussian covariances
 
@@ -164,7 +164,7 @@ for tlabels, z_range, combined_tracer in zip(tracers, zs, combined_tracers):
         reg_pycorr_names.append(this_reg_pycorr_names)
         # now can make the covariance
         cov_name = f"{cov_dir}/xi" + xilabel + "_" + "_".join([combined_tracer, reg]) + f"_z{z_min}-{z_max}_default_FKP_lin{r_step}_s{rmin_real}-{rmax}_cov_RascalC_Gaussian.txt"
-        my_make(cov_name, [results_name], lambda: convert_cov_legendre_multi_to_cat(results_name, this_reg_pycorr_names, cov_name, max_l, r_step=r_step, skip_r_bins=skip_r_bins, print_function = print_and_log))
+        my_make(cov_name, [results_name], lambda: convert_cov_legendre_multi_to_cat(results_name, this_reg_pycorr_names, cov_name, max_l, r_step=r_step, skip_r_bins=skip_r_bins, print_function=print_and_log))
 
         # Jackknife post-processing
         if jackknife:
@@ -187,7 +187,7 @@ for tlabels, z_range, combined_tracer in zip(tracers, zs, combined_tracers):
 
             # Make a combined tracer covariance by collapsing from multi-tracer
             cov_name_rescaled = f"{cov_dir}/xi" + xilabel + "_" + "_".join([combined_tracer, reg]) + f"_z{z_min}-{z_max}_default_FKP_lin{r_step}_s{rmin_real}-{rmax}_cov_RascalC.txt"
-            my_make(cov_name_rescaled, [results_name_jack], lambda: convert_cov_legendre_multi_to_cat(results_name_jack, this_reg_pycorr_names, cov_name_rescaled, max_l, r_step=r_step, skip_r_bins=skip_r_bins, print_function = print_and_log))
+            my_make(cov_name_rescaled, [results_name_jack], lambda: convert_cov_legendre_multi_to_cat(results_name_jack, this_reg_pycorr_names, cov_name_rescaled, max_l, r_step=r_step, skip_r_bins=skip_r_bins, print_function=print_and_log))
 
     if len(reg_pycorr_names) == len(regs): # if we have pycorr files for all regions
         if len(reg_results) == len(regs): # if we have RascalC results for all regions
@@ -195,7 +195,7 @@ for tlabels, z_range, combined_tracer in zip(tracers, zs, combined_tracers):
             cov_name = f"{cov_dir}/xi" + xilabel + "_" + "_".join([tracers_label_full, reg_comb]) + f"_z{z_min}-{z_max}_default_FKP_lin{r_step}_s{rmin_real}-{rmax}_cov_RascalC_Gaussian.txt" # combined cov name
 
             # Comb cov depends on the region RascalC results
-            my_make(cov_name, reg_results, lambda: combine_covs_legendre_multi(*reg_results, *reg_pycorr_names, cov_name, max_l, r_step = r_step, skip_r_bins = skip_r_bins, print_function = print_and_log))
+            my_make(cov_name, reg_results, lambda: combine_covs_legendre_multi(*reg_results, *reg_pycorr_names, cov_name, max_l, r_step=r_step, skip_r_bins=skip_r_bins, print_function=print_and_log))
             # Recipe: run combine covs
 
             # Export cross-only covariance to a filename with "_" instead of "&" between the tracers
@@ -204,14 +204,14 @@ for tlabels, z_range, combined_tracer in zip(tracers, zs, combined_tracers):
 
             # Make a combined tracer covariance by collapsing from multi-tracer
             cov_name = f"{cov_dir}/xi" + xilabel + "_" + "_".join([combined_tracer, reg_comb]) + f"_z{z_min}-{z_max}_default_FKP_lin{r_step}_s{rmin_real}-{rmax}_cov_RascalC_Gaussian.txt" # combined cov name
-            my_make(cov_name, reg_results, lambda: combine_covs_legendre_multi_to_cat(*reg_results, *reg_pycorr_names, cov_name, max_l, r_step = r_step, skip_r_bins = skip_r_bins, print_function = print_and_log))
+            my_make(cov_name, reg_results, lambda: combine_covs_legendre_multi_to_cat(*reg_results, *reg_pycorr_names, cov_name, max_l, r_step=r_step, skip_r_bins=skip_r_bins, print_function=print_and_log))
 
         if jackknife and len(reg_results_jack) == len(regs): # if jackknife and we have RascalC jack results for all regions
             # Combined rescaled cov
             cov_name_rescaled = f"{cov_dir}/xi" + xilabel + "_" + "_".join([tracers_label_full, reg_comb]) + f"_z{z_min}-{z_max}_default_FKP_lin{r_step}_s{rmin_real}-{rmax}_cov_RascalC.txt" # combined cov name
 
             # Comb cov depends on the region RascalC results
-            my_make(cov_name_rescaled, reg_results_jack, lambda: combine_covs_legendre_multi(*reg_results_jack, *reg_pycorr_names, cov_name_rescaled, max_l, r_step = r_step, skip_r_bins = skip_r_bins, print_function = print_and_log))
+            my_make(cov_name_rescaled, reg_results_jack, lambda: combine_covs_legendre_multi(*reg_results_jack, *reg_pycorr_names, cov_name_rescaled, max_l, r_step=r_step, skip_r_bins=skip_r_bins, print_function=print_and_log))
             # Recipe: run combine covs
 
             # Export cross-only covariance to a filename with "_" instead of "&" between the tracers
@@ -220,7 +220,7 @@ for tlabels, z_range, combined_tracer in zip(tracers, zs, combined_tracers):
 
             # Make a combined tracer covariance by collapsing from multi-tracer
             cov_name_rescaled = f"{cov_dir}/xi" + xilabel + "_" + "_".join([combined_tracer, reg_comb]) + f"_z{z_min}-{z_max}_default_FKP_lin{r_step}_s{rmin_real}-{rmax}_cov_RascalC.txt" # combined cov name
-            my_make(cov_name_rescaled, reg_results_jack, lambda: combine_covs_legendre_multi_to_cat(*reg_results_jack, *reg_pycorr_names, cov_name_rescaled, max_l, r_step = r_step, skip_r_bins = skip_r_bins, print_function = print_and_log))
+            my_make(cov_name_rescaled, reg_results_jack, lambda: combine_covs_legendre_multi_to_cat(*reg_results_jack, *reg_pycorr_names, cov_name_rescaled, max_l, r_step=r_step, skip_r_bins=skip_r_bins, print_function=print_and_log))
 
 # Save the updated hash dictionary
 with open(hash_dict_file, "wb") as f:

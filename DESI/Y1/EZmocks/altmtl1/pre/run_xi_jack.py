@@ -25,7 +25,7 @@ def prepare_catalog(filename: str, z_min: float = -np.inf, z_max: float = np.inf
         if catalog[key].dtype != float:
             catalog[key] = catalog[key].astype(float) # ensure everything is float(64)
     catalog["comov_dist"] = cosmology.comoving_radial_distance(catalog["Z"])
-    if jack_sampler: catalog["JACK"] = jack_sampler.label(get_rdd_positions(catalog), position_type = 'rdd')
+    if jack_sampler: catalog["JACK"] = jack_sampler.label(get_rdd_positions(catalog), position_type='rdd')
     return catalog
 
 
@@ -37,7 +37,7 @@ mock_id = 1
 
 input_dir = f"/dvs_ro/cfs/cdirs/desi/survey/catalogs/Y1/mocks/SecondGenMocks/ALTMTL_EZmock/altmtl{mock_id}/mock{mock_id}/LSScats" # read-only mount for speed
 output_dir = "xi/smu" # here in scratch for faster write, to be moved later
-os.makedirs(output_dir, exist_ok = True)
+os.makedirs(output_dir, exist_ok=True)
 
 n_mu_bins = 200 # between -1 and 1
 s_max = 200
@@ -64,7 +64,7 @@ for tracer, z_ranges in desi_y1_file_manager.list_zrange.items():
 
             galaxies = prepare_catalog(f"{input_dir}/{tracer}_{reg}_clustering.dat.fits", z_min, z_max)
             jack_sampler = get_subsampler_xirunpc(get_rdd_positions(galaxies), n_jack)
-            galaxies["JACK"] = jack_sampler.label(get_rdd_positions(galaxies), position_type = 'rdd')
+            galaxies["JACK"] = jack_sampler.label(get_rdd_positions(galaxies), position_type='rdd')
 
             all_randoms = [prepare_catalog(f"{input_dir}/{tracer}_{reg}_{i}_clustering.ran.fits", z_min, z_max, jack_sampler) for i in range(n_randoms)]
 
@@ -77,10 +77,10 @@ for tracer, z_ranges in desi_y1_file_manager.list_zrange.items():
                 for i_random in range(n_randoms if i_split_randoms else 1):
                     if i_split_randoms: my_logger.info(f"Split random {i_random+1} of {n_randoms}")
                     these_randoms = all_randoms[i_random] if i_split_randoms else vstack(all_randoms)
-                    tmp = TwoPointCorrelationFunction(mode = 'smu', edges = edges,
-                                                    data_positions1 = get_rdd_positions(galaxies), data_weights1 = galaxies["WEIGHT"], data_samples1 = galaxies["JACK"],
-                                                    randoms_positions1 = get_rdd_positions(these_randoms), randoms_weights1 = these_randoms["WEIGHT"], randoms_samples1 = these_randoms["JACK"],
-                                                    position_type = 'rdd', engine = 'corrfunc', D1D2 = D1D2, gpu = True, nthreads = 4)
+                    tmp = TwoPointCorrelationFunction(mode='smu', edges=edges,
+                                                    data_positions1=get_rdd_positions(galaxies), data_weights1=galaxies["WEIGHT"], data_samples1=galaxies["JACK"],
+                                                    randoms_positions1=get_rdd_positions(these_randoms), randoms_weights1=these_randoms["WEIGHT"], randoms_samples1=these_randoms["JACK"],
+                                                    position_type='rdd', engine='corrfunc', D1D2=D1D2, gpu=True, nthreads=4)
                     D1D2 = tmp.D1D2
                     result += tmp
                 results.append(result)

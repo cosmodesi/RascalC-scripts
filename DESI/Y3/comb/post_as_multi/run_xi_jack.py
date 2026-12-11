@@ -39,7 +39,7 @@ def prepare_catalog(filename: str, z_min: float = -np.inf, z_max: float = np.inf
     npz_filename = "../pre_as_multi/" * pre_recon + os.path.basename(filename).replace(".fits", ".npz") # load from pre-recon directory if set, otherwise from the current (post-recon) directory
     catalog["TRACERID"] = (np.load(npz_filename)["TRACERID"][filtering] == distinct_tracer_id) # load and add TRACERID to keep track of which separate tracer each object belongs to. Convert to binary classification for the distinct tracer vs the rest
     catalog["comov_dist"] = cosmology.comoving_radial_distance(catalog["Z"])
-    if jack_sampler: catalog["JACK"] = jack_sampler.label(get_rdd_positions(catalog), position_type = 'rdd')
+    if jack_sampler: catalog["JACK"] = jack_sampler.label(get_rdd_positions(catalog), position_type='rdd')
     return catalog
 
 
@@ -59,7 +59,7 @@ os.environ["DESICFS"] = "/dvs_ro/cfs/cdirs/desi" # read-only mount works faster,
 fm = desi_y3_file_manager.get_data_file_manager(conf, verspec)
 
 output_dir = "xi/smu" # here in scratch for faster write, to be moved later
-os.makedirs(output_dir, exist_ok = True)
+os.makedirs(output_dir, exist_ok=True)
 
 n_mu_bins = 200 # between -1 and 1
 s_max = 200
@@ -109,7 +109,7 @@ for tracer, separate_tracers, z_ranges, distinct_tracer_id in zip(combined_trace
                 my_logger.warning(f"Failed to prepare galaxy catalog: {e}. Skipping")
                 continue
             jack_sampler = get_subsampler_xirunpc(get_rdd_positions(galaxies), n_jack)
-            galaxies["JACK"] = jack_sampler.label(get_rdd_positions(galaxies), position_type = 'rdd')
+            galaxies["JACK"] = jack_sampler.label(get_rdd_positions(galaxies), position_type='rdd')
 
             if tracer == 'FullCombined': # generate filenames procedurally
                 shifted_random_files = [f"{data_dir}/{recon_dir}/{tracer}_{reg}_{iran}_clustering.ran.fits" for iran in range(n_randoms)] # shifted (post-recon) randoms

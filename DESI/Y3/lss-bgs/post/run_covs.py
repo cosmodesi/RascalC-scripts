@@ -13,7 +13,7 @@ from bgs_cases import CAMPAIGN_CHOICES, case_from_array_id, get_campaign_config,
 
 parser = argparse.ArgumentParser(description="Main RascalC computation script for DESI Y3 post-recon LSS-BGS", formatter_class=argparse.ArgumentDefaultsHelpFormatter)
 parser.add_argument("id", type=int, nargs="?", help="number of the task in the array, encoding tracer, redshift bin and region (SGC/NGC)")
-parser.add_argument("-t", "--test", action="store_true", help = "test the input files, abort before the main computation")
+parser.add_argument("-t", "--test", action="store_true", help="test the input files, abort before the main computation")
 parser.add_argument("--campaign", choices=CAMPAIGN_CHOICES, default="legacy", help="case list to run")
 parser.add_argument("--list-cases", action="store_true", help="print array-id mapping and exit")
 parser.add_argument("--ntasks", action="store_true", help="print number of tasks in the array and exit")
@@ -115,13 +115,13 @@ assert n_loops % nthread == 0, f"Number of integration loops ({n_loops}) must be
 assert n_loops % loops_per_sample == 0, f"Number of integration loops ({n_loops}) must be divisible by the number of loops per sample ({loops_per_sample})"
 
 common_setup = {"region": reg, "version": version}
-xi_setup = desi_y3_file_manager.get_baseline_2pt_setup(tlabels[0], z_range, recon = True)
+xi_setup = desi_y3_file_manager.get_baseline_2pt_setup(tlabels[0], z_range, recon=True)
 xi_setup.update({"zrange": z_range, "cut": None, "njack": njack}) # specify z_range, no cut and jackknives
 recon_setup = desi_y3_file_manager.get_baseline_recon_setup(tlabels[0], z_range)
 recon_setup.pop("zrange")
 
 recon_spec = 'recon_sm{smoothing_radius:.0f}_{algorithm}_{mode}'.format_map(xi_setup) # recon specifier string
-recon_spec += '' if (zr := xi_setup['recon_zrange']) is None else '_z{zrange[0]:g}-{zrange[1]:g}'.format(zrange = zr)
+recon_spec += '' if (zr := xi_setup['recon_zrange']) is None else '_z{zrange[0]:g}-{zrange[1]:g}'.format(zrange=zr)
 recon_spec += '' if (w := xi_setup['recon_weighting']) == 'default' else '_{}'.format(w)
 
 # Output and temporary directories
@@ -136,14 +136,14 @@ corlabels = [tlabels[0]]
 if len(tlabels) == 2: corlabels += ["_".join(tlabels), tlabels[1]] # cross-correlation comes between the auto-correlatons
 
 # Filenames for saved pycorr counts
-pycorr_filenames = [[f.filepath for f in fm.select(id = 'correlation_recon_y3', tracer = corlabel, **(common_setup | xi_setup))] for corlabel in corlabels]
+pycorr_filenames = [[f.filepath for f in fm.select(id='correlation_recon_y3', tracer=corlabel, **(common_setup | xi_setup))] for corlabel in corlabels]
 print("pycorr filenames:", pycorr_filenames)
 
 # Filenames for randoms and galaxy catalogs
-random_filenames = [[f.filepath for f in fm.select(id = 'catalog_randoms_recon_y3', tracer = tlabel, iran = range(nrandoms), **(common_setup | recon_setup))] for tlabel in tlabels]
+random_filenames = [[f.filepath for f in fm.select(id='catalog_randoms_recon_y3', tracer=tlabel, iran=range(nrandoms), **(common_setup | recon_setup))] for tlabel in tlabels]
 print("Random filenames:", random_filenames)
 if njack:
-    data_ref_filenames = [fm.select(id = 'catalog_data_recon_y3', tracer = tlabel, **(common_setup | recon_setup))[0].filepath for tlabel in tlabels] # only for jackknife reference, could be used for determining the number of galaxies but not in this case
+    data_ref_filenames = [fm.select(id='catalog_data_recon_y3', tracer=tlabel, **(common_setup | recon_setup))[0].filepath for tlabel in tlabels] # only for jackknife reference, could be used for determining the number of galaxies but not in this case
     print("Data filenames:", data_ref_filenames)
 
 # Load pycorr counts
@@ -175,13 +175,13 @@ randoms_weights = [None] * ntracers_max
 randoms_samples = [None] * ntracers_max
 for t in range(len(tlabels)):
     # read randoms with redshift cut
-    random_catalog = vstack([read_catalog(random_filename, z_min = z_min, z_max = z_max) for random_filename in random_filenames[t]])
+    random_catalog = vstack([read_catalog(random_filename, z_min=z_min, z_max=z_max) for random_filename in random_filenames[t]])
     randoms_weights[t] = random_catalog["WEIGHT"]
     # create jackknives
     if njack:
-        data_catalog = read_catalog(data_ref_filenames[t], z_min = z_min, z_max = z_max)
-        subsampler = KMeansSubsampler('angular', positions = [data_catalog["RA"], data_catalog["DEC"], data_catalog["Z"]], position_type = 'rdd', nsamples = njack, nside = 512, random_state = 42)
-        randoms_samples[t] = subsampler.label(positions = [random_catalog["RA"], random_catalog["DEC"], random_catalog["Z"]], position_type = 'rdd')
+        data_catalog = read_catalog(data_ref_filenames[t], z_min=z_min, z_max=z_max)
+        subsampler = KMeansSubsampler('angular', positions=[data_catalog["RA"], data_catalog["DEC"], data_catalog["Z"]], position_type='rdd', nsamples=njack, nside=512, random_state=42)
+        randoms_samples[t] = subsampler.label(positions=[random_catalog["RA"], random_catalog["DEC"], random_catalog["Z"]], position_type='rdd')
     # compute comoving distance
     randoms_positions[t] = [random_catalog["RA"], random_catalog["DEC"], cosmology.comoving_radial_distance(random_catalog["Z"])]
 
@@ -189,14 +189,14 @@ if args.test: sys.exit(0) # exit with an ok status in a test run
 preserve(outdir) # rename the directory if it exists to prevent overwriting, but avoid doing this for a test run and in cases when the script fails at an earlier stage
 
 # Run the main code, post-processing and extra convergence check
-results = run_cov(mode = mode, max_l = max_l, boxsize = periodic_boxsize,
-                  nthread = nthread, N2 = N2, N3 = N3, N4 = N4, n_loops = n_loops, loops_per_sample = loops_per_sample,
-                  allcounts_11 = pycorr_allcounts[0], allcounts_12 = pycorr_allcounts[1], allcounts_22 = pycorr_allcounts[2],
-                  xi_table_11 = input_xis[0], xi_table_12 = input_xis[1], xi_table_22 = input_xis[2],
-                  no_data_galaxies1 = ndata[0], no_data_galaxies2 = ndata[1],
-                  position_type = "rdd",
-                  randoms_positions1 = randoms_positions[0], randoms_weights1 = randoms_weights[0], randoms_samples1 = randoms_samples[0],
-                  randoms_positions2 = randoms_positions[1], randoms_weights2 = randoms_weights[1], randoms_samples2 = randoms_samples[1],
-                  normalize_wcounts = True,
-                  out_dir = outdir, tmp_dir = tmpdir,
-                  skip_s_bins = skip_nbin_post, skip_l = skip_l_post)
+results = run_cov(mode=mode, max_l=max_l, boxsize=periodic_boxsize,
+                  nthread=nthread, N2=N2, N3=N3, N4=N4, n_loops=n_loops, loops_per_sample=loops_per_sample,
+                  allcounts_11=pycorr_allcounts[0], allcounts_12=pycorr_allcounts[1], allcounts_22=pycorr_allcounts[2],
+                  xi_table_11=input_xis[0], xi_table_12=input_xis[1], xi_table_22=input_xis[2],
+                  no_data_galaxies1=ndata[0], no_data_galaxies2=ndata[1],
+                  position_type="rdd",
+                  randoms_positions1=randoms_positions[0], randoms_weights1=randoms_weights[0], randoms_samples1=randoms_samples[0],
+                  randoms_positions2=randoms_positions[1], randoms_weights2=randoms_weights[1], randoms_samples2=randoms_samples[1],
+                  normalize_wcounts=True,
+                  out_dir=outdir, tmp_dir=tmpdir,
+                  skip_s_bins=skip_nbin_post, skip_l=skip_l_post)

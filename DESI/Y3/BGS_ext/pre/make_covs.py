@@ -68,7 +68,7 @@ def my_make(goal: str, deps: list[str], recipe: Callable, force: bool = False, v
         try:
             # make sure the directory exists
             goal_dir = os.path.dirname(goal)
-            if goal_dir: os.makedirs(goal_dir, exist_ok = True) # creating empty directory throws an error
+            if goal_dir: os.makedirs(goal_dir, exist_ok=True) # creating empty directory throws an error
             # now can actually run
             recipe()
         except Exception as e:
@@ -118,11 +118,11 @@ for conf in confs:
                 outdirs_w_suffixes = [outdir + "_" + str(i) for i in range(11)] # append suffixes
                 outdirs_w_suffixes = [dirname for dirname in outdirs_w_suffixes if os.path.isdir(dirname)] # filter only existing dirs
                 if len(outdirs_w_suffixes) == 0: continue # can't really do anything else
-                cat_raw_covariance_matrices(nbin, f"l{max_l}", outdirs_w_suffixes, [None] * len(outdirs_w_suffixes), outdir, print_function = print_and_log) # concatenate subsamples
+                cat_raw_covariance_matrices(nbin, f"l{max_l}", outdirs_w_suffixes, [None] * len(outdirs_w_suffixes), outdir, print_function=print_and_log) # concatenate subsamples
             
             raw_name = os.path.join(outdir, f"Raw_Covariance_Matrices_n{nbin}_l{max_l}.npz")
             if not os.path.isfile(raw_name): # run the raw matrix collection, which creates this file. Non-existing file breaks the logic in my_make()
-                collect_raw_covariance_matrices(outdir, print_function = print_and_log)
+                collect_raw_covariance_matrices(outdir, print_function=print_and_log)
 
             # Gaussian covariances
 
@@ -167,7 +167,7 @@ for conf in confs:
                 cov_name = f"{cov_dir}/xi" + xilabel + "_" + "_".join(tlabels + [reg_comb]) + f"_z{z_min}-{z_max}_default_FKP_lin{r_step}_s{rmin_real}-{rmax}_cov_RascalC_Gaussian.txt" # combined cov name
 
                 # Comb cov depends on the region RascalC results
-                my_make(cov_name, reg_results, lambda: combine_covs_legendre(*reg_results, *reg_pycorr_names, cov_name, max_l, r_step = r_step, skip_r_bins = skip_r_bins, print_function = print_and_log))
+                my_make(cov_name, reg_results, lambda: combine_covs_legendre(*reg_results, *reg_pycorr_names, cov_name, max_l, r_step=r_step, skip_r_bins=skip_r_bins, print_function=print_and_log))
                 # Recipe: run combine covs
 
             if jackknife and len(reg_results_jack) == len(regs): # if jackknife and we have RascalC jack results for all regions
@@ -175,7 +175,7 @@ for conf in confs:
                 cov_name_jack = f"{cov_dir}/xi" + xilabel + "_" + "_".join(tlabels + [reg_comb]) + f"_z{z_min}-{z_max}_default_FKP_lin{r_step}_s{rmin_real}-{rmax}_cov_RascalC.txt" # combined cov name
 
                 # Comb cov depends on the region RascalC results
-                my_make(cov_name_jack, reg_results_jack, lambda: combine_covs_legendre(*reg_results_jack, *reg_pycorr_names, cov_name_jack, max_l, r_step = r_step, skip_r_bins = skip_r_bins, print_function = print_and_log))
+                my_make(cov_name_jack, reg_results_jack, lambda: combine_covs_legendre(*reg_results_jack, *reg_pycorr_names, cov_name_jack, max_l, r_step=r_step, skip_r_bins=skip_r_bins, print_function=print_and_log))
                 # Recipe: run combine covs
 
 # Save the updated hash dictionary

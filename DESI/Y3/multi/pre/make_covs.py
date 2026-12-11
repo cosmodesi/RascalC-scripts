@@ -79,7 +79,7 @@ def my_make(goal: str, deps: list[str], recipe: Callable, force: bool = False, v
         try:
             # make sure the directory exists
             goal_dir = os.path.dirname(goal)
-            if goal_dir: os.makedirs(goal_dir, exist_ok = True) # creating empty directory throws an error
+            if goal_dir: os.makedirs(goal_dir, exist_ok=True) # creating empty directory throws an error
             # now can actually run
             recipe()
         except Exception as e:
@@ -128,11 +128,11 @@ for tlabels, z_range, these_alphas_ext in zip(tracers, zs, alphas_ext):
             outdirs_w_suffixes = [outdir + "_" + str(i) for i in range(11)] # append suffixes
             outdirs_w_suffixes = [dirname for dirname in outdirs_w_suffixes if os.path.isdir(dirname)] # filter only existing dirs
             if len(outdirs_w_suffixes) == 0: continue # can't really do anything else
-            cat_raw_covariance_matrices(nbin, f"l{max_l}", outdirs_w_suffixes, [None] * len(outdirs_w_suffixes), outdir, print_function = print_and_log) # concatenate subsamples
+            cat_raw_covariance_matrices(nbin, f"l{max_l}", outdirs_w_suffixes, [None] * len(outdirs_w_suffixes), outdir, print_function=print_and_log) # concatenate subsamples
         
         raw_name = os.path.join(outdir, f"Raw_Covariance_Matrices_n{nbin}_l{max_l}.npz")
         if not os.path.isfile(raw_name): # run the raw matrix collection, which creates this file. Non-existing file breaks the logic in my_make()
-            collect_raw_covariance_matrices(outdir, print_function = print_and_log)
+            collect_raw_covariance_matrices(outdir, print_function=print_and_log)
 
         # Gaussian covariances
 
@@ -143,8 +143,8 @@ for tlabels, z_range, these_alphas_ext in zip(tracers, zs, alphas_ext):
         cov_name = f"{cov_dir}/xi" + xilabel + "_" + "_".join([tracers_label_full, reg]) + f"_z{z_min}-{z_max}_default_FKP_lin{r_step}_s{rmin_real}-{rmax}_cov_RascalC_Gaussian.txt"
 
         def make_gaussian_cov():
-            results = post_process_legendre_multi(outdir, nbin, max_l, outdir, skip_r_bins = skip_r_bins, skip_l = skip_l, print_function = print_and_log)
-            convergence_check_extra(results, print_function = print_and_log)
+            results = post_process_legendre_multi(outdir, nbin, max_l, outdir, skip_r_bins=skip_r_bins, skip_l=skip_l, print_function=print_and_log)
+            convergence_check_extra(results, print_function=print_and_log)
 
         # RascalC results depend on full output (most straightforwardly)
         my_make(results_name, [raw_name], make_gaussian_cov)
@@ -165,8 +165,8 @@ for tlabels, z_range, these_alphas_ext in zip(tracers, zs, alphas_ext):
             reg_results_rescaled.append(results_name_rescaled)
 
             def make_rescaled_cov():
-                results = post_process_legendre_multi(outdir, nbin, max_l, os.path.dirname(results_name_rescaled), skip_r_bins = skip_r_bins, skip_l = skip_l, alpha_1 = alphas[0], alpha_2 = alphas[1], print_function = print_and_log)
-                convergence_check_extra(results, print_function = print_and_log)
+                results = post_process_legendre_multi(outdir, nbin, max_l, os.path.dirname(results_name_rescaled), skip_r_bins=skip_r_bins, skip_l=skip_l, alpha_1=alphas[0], alpha_2=alphas[1], print_function=print_and_log)
+                convergence_check_extra(results, print_function=print_and_log)
 
             # RascalC results depend on full output (most straightforwardly)
             my_make(results_name_rescaled, [raw_name], make_rescaled_cov)
@@ -187,7 +187,7 @@ for tlabels, z_range, these_alphas_ext in zip(tracers, zs, alphas_ext):
     for tracer in tlabels:
         xi_setup = desi_y3_file_manager.get_baseline_2pt_setup(tracer, z_range)
         xi_setup.update({"version": version, "tracer": tracer, "region": regs, "zrange": z_range, "cut": None, "njack": 0}) # specify regions, version, z range and no cut; no need for jackknives
-        reg_pycorr_names += [[f.filepath for f in fm.select(id = 'correlation_y3', **xi_setup)]]
+        reg_pycorr_names += [[f.filepath for f in fm.select(id='correlation_y3', **xi_setup)]]
     # add the custom cross-counts filenames
     reg_pycorr_names += [[os.environ["DESICFS"] + f"/users/sandersn/DA2/{verspec}/{version}/{conf_alt}/xi/smu/allcounts_{corlabels[1]}_{reg}_{z_min}_{z_max}_default_FKP_lin_njack{njack}_nran{nrandoms}_split{split_above}.npy" for reg in regs]]
     # finally, transpose so that the first index is region and the second is type of correlation in order: auto1, cross, auto2
@@ -199,7 +199,7 @@ for tlabels, z_range, these_alphas_ext in zip(tracers, zs, alphas_ext):
             cov_name = f"{cov_dir}/xi" + xilabel + "_" + "_".join([tracers_label_full, reg_comb]) + f"_z{z_min}-{z_max}_default_FKP_lin{r_step}_s{rmin_real}-{rmax}_cov_RascalC_Gaussian.txt" # combined cov name
 
             # Comb cov depends on the region RascalC results
-            my_make(cov_name, reg_results, lambda: combine_covs_legendre_multi(*reg_results, *reg_pycorr_names, cov_name, max_l, r_step = r_step, skip_r_bins = skip_r_bins, print_function = print_and_log))
+            my_make(cov_name, reg_results, lambda: combine_covs_legendre_multi(*reg_results, *reg_pycorr_names, cov_name, max_l, r_step=r_step, skip_r_bins=skip_r_bins, print_function=print_and_log))
             # Recipe: run combine covs
 
             # Export cross-only covariance to a filename with "_" instead of "&" between the tracers
@@ -211,7 +211,7 @@ for tlabels, z_range, these_alphas_ext in zip(tracers, zs, alphas_ext):
             cov_name_rescaled = f"{cov_dir}/xi" + xilabel + "_" + "_".join([tracers_label_full, reg_comb]) + f"_z{z_min}-{z_max}_default_FKP_lin{r_step}_s{rmin_real}-{rmax}_cov_RascalC.txt" # combined cov name
 
             # Comb cov depends on the region RascalC results
-            my_make(cov_name_rescaled, reg_results_rescaled, lambda: combine_covs_legendre_multi(*reg_results_rescaled, *reg_pycorr_names, cov_name_rescaled, max_l, r_step = r_step, skip_r_bins = skip_r_bins, print_function = print_and_log))
+            my_make(cov_name_rescaled, reg_results_rescaled, lambda: combine_covs_legendre_multi(*reg_results_rescaled, *reg_pycorr_names, cov_name_rescaled, max_l, r_step=r_step, skip_r_bins=skip_r_bins, print_function=print_and_log))
             # Recipe: run combine covs
 
             # Export cross-only covariance to a filename with "_" instead of "&" between the tracers

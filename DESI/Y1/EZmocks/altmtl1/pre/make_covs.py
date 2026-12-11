@@ -79,7 +79,7 @@ def my_make(goal: str, deps: list[str], recipe: Callable, force: bool = False, v
         try:
             # make sure the directory exists
             goal_dir = os.path.dirname(goal)
-            if goal_dir: os.makedirs(goal_dir, exist_ok = True) # creating empty directory throws an error
+            if goal_dir: os.makedirs(goal_dir, exist_ok=True) # creating empty directory throws an error
             # now can actually run
             recipe()
         except Exception as e:
@@ -126,7 +126,7 @@ for tracer, (z_min, z_max), nrandoms in zip(tracers, zs, ns_randoms):
         
         raw_name = os.path.join(outdir, f"Raw_Covariance_Matrices_n{nbin}_l{max_l}.npz")
         if not os.path.isfile(raw_name): # run the raw matrix collection, which creates this file. Non-existing file breaks the logic in my_make()
-            collect_raw_covariance_matrices(outdir, print_function = print_and_log)
+            collect_raw_covariance_matrices(outdir, print_function=print_and_log)
 
         # Gaussian covariances
 
@@ -137,8 +137,8 @@ for tracer, (z_min, z_max), nrandoms in zip(tracers, zs, ns_randoms):
         reg_pycorr_names.append(input_dir + f"xi/smu/allcounts_{tracer}_{reg}_z{z_min}-{z_max}_default_FKP_lin_nran{nrandoms}_njack{njack}_split{split_above}.npy")
 
         def make_gaussian_cov():
-            results = post_process_legendre(outdir, nbin, max_l, outdir, skip_r_bins = skip_r_bins, skip_l = skip_l, print_function = print_and_log)
-            convergence_check_extra(results, print_function = print_and_log)
+            results = post_process_legendre(outdir, nbin, max_l, outdir, skip_r_bins=skip_r_bins, skip_l=skip_l, print_function=print_and_log)
+            convergence_check_extra(results, print_function=print_and_log)
 
         # RascalC results depend on full output (most straightforwardly)
         my_make(results_name, [raw_name], make_gaussian_cov)
@@ -159,8 +159,8 @@ for tracer, (z_min, z_max), nrandoms in zip(tracers, zs, ns_randoms):
             xi_jack_name = os.path.join(outdir, f"xi_jack/xi_jack_n{nbin}_m{mbin}_j{njack}_11.dat")
 
             def make_rescaled_cov():
-                results = post_process_legendre_mix_jackknife(xi_jack_name, os.path.join(outdir, 'weights'), outdir, mbin, max_l, outdir, skip_r_bins = skip_r_bins, skip_l = skip_l, print_function = print_and_log)
-                convergence_check_extra(results, print_function = print_and_log)
+                results = post_process_legendre_mix_jackknife(xi_jack_name, os.path.join(outdir, 'weights'), outdir, mbin, max_l, outdir, skip_r_bins=skip_r_bins, skip_l=skip_l, print_function=print_and_log)
+                convergence_check_extra(results, print_function=print_and_log)
 
             # RascalC results depend on full output (most straightforwardly)
             my_make(results_name_jack, [raw_name], make_rescaled_cov)
@@ -175,14 +175,14 @@ for tracer, (z_min, z_max), nrandoms in zip(tracers, zs, ns_randoms):
         if mocks:
             # Make the mock sample covariance matrix
             mock_cov_name = "cov_txt/xi" + xilabel + "_" + "_".join(tlabels + [reg]) + f"_{z_min}_{z_max}_default_FKP_lin{r_step}_cov_sample.txt"
-            my_make(mock_cov_name, [], lambda: sample_cov_multipoles_from_pycorr_files([this_reg_pycorr_filenames], mock_cov_name, max_l = max_l, r_step = r_step, r_max = rmax)) # skip checking hashes, make the file only if it does not exist
+            my_make(mock_cov_name, [], lambda: sample_cov_multipoles_from_pycorr_files([this_reg_pycorr_filenames], mock_cov_name, max_l=max_l, r_step=r_step, r_max=rmax)) # skip checking hashes, make the file only if it does not exist
 
             results_name_mocks = os.path.join(outdir, 'Rescaled_Covariance_Matrices_Legendre_Mocks_n%d_l%d.npz' % (nbin, max_l))
             reg_results_rescaled.append(results_name_mocks)
 
             def make_rescaled_cov():
-                results = post_process_legendre_mocks(mock_cov_name, outdir, nbin, max_l, outdir, skip_r_bins = skip_r_bins, skip_l = skip_l, print_function = print_and_log)
-                convergence_check_extra(results, print_function = print_and_log)
+                results = post_process_legendre_mocks(mock_cov_name, outdir, nbin, max_l, outdir, skip_r_bins=skip_r_bins, skip_l=skip_l, print_function=print_and_log)
+                convergence_check_extra(results, print_function=print_and_log)
 
             # RascalC results depend on full output (most straightforwardly)
             my_make(results_name_mocks, [raw_name], make_rescaled_cov)
@@ -200,7 +200,7 @@ for tracer, (z_min, z_max), nrandoms in zip(tracers, zs, ns_randoms):
             cov_name = f"cov_txt/altmtl{mock_id}/xi" + xilabel + "_" + "_".join(tlabels + [reg_comb]) + f"_{z_min}_{z_max}_default_FKP_lin{r_step}_s{rmin_real}-{rmax}_cov_RascalC_Gaussian.txt" # combined cov name
 
             # Comb cov depends on the region RascalC results
-            my_make(cov_name, reg_results, lambda: combine_covs_legendre(*reg_results, *reg_pycorr_names, cov_name, max_l, r_step = r_step, skip_r_bins = skip_r_bins, print_function = print_and_log))
+            my_make(cov_name, reg_results, lambda: combine_covs_legendre(*reg_results, *reg_pycorr_names, cov_name, max_l, r_step=r_step, skip_r_bins=skip_r_bins, print_function=print_and_log))
             # Recipe: run combine covs
 
         if (jackknife or mocks) and len(reg_results_rescaled) == len(regs): # if jackknife and we have RascalC jack results for all regions
@@ -208,7 +208,7 @@ for tracer, (z_min, z_max), nrandoms in zip(tracers, zs, ns_randoms):
             cov_name_rescaled = f"cov_txt/altmtl{mock_id}/xi" + xilabel + "_" + "_".join(tlabels + [reg_comb]) + f"_{z_min}_{z_max}_default_FKP_lin{r_step}_s{rmin_real}-{rmax}_cov_RascalC_rescaled.txt" # combined cov name
 
             # Comb cov depends on the region RascalC results
-            my_make(cov_name_rescaled, reg_results_rescaled, lambda: combine_covs_legendre(*reg_results_rescaled, *reg_pycorr_names, cov_name_rescaled, max_l, r_step = r_step, skip_r_bins = skip_r_bins, print_function = print_and_log))
+            my_make(cov_name_rescaled, reg_results_rescaled, lambda: combine_covs_legendre(*reg_results_rescaled, *reg_pycorr_names, cov_name_rescaled, max_l, r_step=r_step, skip_r_bins=skip_r_bins, print_function=print_and_log))
             # Recipe: run combine covs
 
 # Save the updated hash dictionary
